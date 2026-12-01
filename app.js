@@ -167,9 +167,9 @@ SCREENS.home = function(){
   return '<p class="muted small">'+new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · <span class="demo-badge">SAMPLE DATA</span></p>'
   +'<div class="card hero"><h2>'+greeting()+'.<br>Ready to make today count?</h2><p>Small steps, every day. Pick one thing and finish it well.</p>'
   +'<div class="grid grid3" style="margin-top:18px">'
-  +'<div><div class="big-num">'+focusMin+' min</div><div class="small" style="opacity:.9">focused today</div></div>'
-  +'<div><div class="big-num">'+chaptersDone+'/'+chaptersTotal+'</div><div class="small" style="opacity:.9">chapters done</div></div>'
-  +'<div><div class="big-num">'+doneToday+'/'+todaysTasks.length+'</div><div class="small" style="opacity:.9">tasks done today</div></div>'
+  +'<div><div class="big-num">'+focusMin+' min</div><div class="stat-label">focused today</div></div>'
+  +'<div><div class="big-num">'+chaptersDone+'/'+chaptersTotal+'</div><div class="stat-label">chapters done</div></div>'
+  +'<div><div class="big-num">'+doneToday+'/'+todaysTasks.length+'</div><div class="stat-label">tasks done today</div></div>'
   +'</div></div>'
   +'<div class="grid grid2" style="margin-top:16px">'
   +'<div class="card"><h3>🎯 One clear priority</h3>'
@@ -210,7 +210,7 @@ SCREENS.study = function(){
   return '<h2 class="page">My Study</h2><p class="muted">Six subjects, sample chapters. Tick chapters as you finish them — progress updates everywhere.</p>'
   +'<div class="grid grid3">'+state.subjects.map(function(s){
     var p=subjectProgress(s);
-    return '<div class="card" data-open-subject="'+s.id+'" style="cursor:pointer"><div style="font-size:28px">'+s.icon+'</div><h3>'+esc(s.name)+'</h3>'
+    return '<div class="card" data-open-subject="'+s.id+'" style="cursor:pointer"><span class="deco d1"></span><span class="deco d2"></span><div class="icon-tile '+s.color+'">'+s.icon+'</div><h3 style="margin-top:10px">'+esc(s.name)+'</h3>'
     +'<div class="bar-row"><span>'+s.chapters.filter(function(c){return c.done;}).length+'/'+s.chapters.length+' chapters</span><b>'+p+'%</b></div><div class="progress"><i style="width:'+p+'%"></i></div>'
     +'<p class="small muted" style="margin-top:10px">Next: '+esc((s.chapters.find(function(c){return !c.done;})||{title:'All done 🎉'}).title)+'</p></div>';
   }).join('')+'</div>';
@@ -312,8 +312,8 @@ SCREENS.notes_bind = function(){
 /* ---------- FOCUS ---------- */
 function focusRing(pct){
   var r=100, c=2*Math.PI*r;
-  return '<svg width="230" height="230" viewBox="0 0 230 230"><circle cx="115" cy="115" r="100" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="12"/>'
-  +'<circle cx="115" cy="115" r="100" fill="none" stroke="url(#fg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+(c*(1-pct))+'" style="transition:stroke-dashoffset 1s linear"/>'
+  return '<svg width="240" height="240" viewBox="0 0 230 230"><circle cx="115" cy="115" r="100" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="12"/>'
+  +'<circle id="focusRingArc" cx="115" cy="115" r="100" fill="none" stroke="url(#fg)" stroke-width="12" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+(c*(1-pct))+'" style="transition:stroke-dashoffset 1s linear"/>'
   +'<defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#5eead4"/><stop offset="55%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#a78bfa"/></linearGradient></defs></svg>';
 }
 function fmtClock(sec){ return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0'); }
@@ -344,6 +344,9 @@ function focusTick(){
   if(!focus.running) return;
   focus.left--;
   var clock=$('#focusClock'); if(clock) clock.textContent=fmtClock(Math.max(0,focus.left));
+  // Glide the progress ring live, without a full re-render (keeps input focus).
+  var arc=$('#focusRingArc');
+  if(arc){ var cc=2*Math.PI*100; arc.style.strokeDashoffset=String(cc*(focus.left/Math.max(1,focus.total))); }
   if(focus.left<=0){
     focus.running=false; clearInterval(focus.timer);
     var mins=Math.round(focus.total/60);
@@ -390,7 +393,7 @@ function buddyReply(q){
 SCREENS.buddy = function(){
   var chat=state.chats[selectedChat]||state.chats[0];
   return '<h2 class="page">Buddy AI</h2><p class="muted">A local study helper. It answers only from your own tasks, notes, planner and goals — and shows its sources. No account, no internet needed.</p>'
-  +'<div class="grid" style="grid-template-columns:240px 1fr;align-items:start" id="buddyGrid"><div class="card"><h3>Chats</h3>'
+  +'<div class="grid buddy-grid" id="buddyGrid"><div class="card"><h3>Chats</h3>'
   +state.chats.map(function(c,i){return '<button class="nav-btn'+(i===selectedChat?' active':'')+'" data-chat="'+i+'">💬 '+esc(c.title)+'</button>';}).join('')
   +'<button class="btn sm" data-new-chat style="margin-top:10px">+ New chat</button></div>'
   +'<div class="card"><div class="list" id="chatLog">'
@@ -420,7 +423,7 @@ SCREENS.projects = function(){
   +'<button class="btn primary" data-action="new-project">+ New project</button>'
   +'<div class="grid grid3" style="margin-top:16px">'+state.projects.map(function(p){
     var done=p.milestones.filter(function(m){return m.done;}).length; var pct=Math.round(done/Math.max(1,p.milestones.length)*100);
-    return '<div class="card" data-open-project="'+p.id+'" style="cursor:pointer"><h3>'+esc(p.title)+'</h3><p class="small muted">'+esc(p.desc)+'</p><div class="bar-row"><span>Due '+fmtDate(p.due)+'</span><b>'+pct+'%</b></div><div class="progress"><i style="width:'+pct+'%"></i></div><p class="small muted" style="margin-top:8px">'+done+'/'+p.milestones.length+' milestones · '+p.tasks.filter(function(t){return !t.done;}).length+' open tasks</p></div>';
+    return '<div class="card" data-open-project="'+p.id+'" style="cursor:pointer"><span class="deco d1"></span><div class="icon-tile lav">🧩</div><h3 style="margin-top:10px">'+esc(p.title)+'</h3><p class="small muted">'+esc(p.desc)+'</p><div class="bar-row"><span>Due '+fmtDate(p.due)+'</span><b>'+pct+'%</b></div><div class="progress"><i style="width:'+pct+'%"></i></div><p class="small muted" style="margin-top:8px">'+done+'/'+p.milestones.length+' milestones · '+p.tasks.filter(function(t){return !t.done;}).length+' open tasks</p></div>';
   }).join('')+'</div>';
 };
 
@@ -457,10 +460,10 @@ SCREENS.analytics = function(){
   var last7=[]; for(var i=6;i>=0;i--){ var d=new Date(); d.setDate(d.getDate()-i); var ds=todayStr(d); last7.push({date:ds, label:d.toLocaleDateString(undefined,{weekday:'short'}), min: state.focusSessions.filter(function(f){return f.date===ds;}).reduce(function(a,f){return a+f.minutes;},0)}); }
   var max7=Math.max.apply(null,[1].concat(last7.map(function(x){return x.min;})));
   return '<h2 class="page">Analytics</h2><p class="muted">Computed only from your real records in this app. No invented data.</p>'
-  +'<div class="grid grid4"><div class="card"><div class="stat-num">'+totalMin+'</div><div class="muted small">focus minutes logged</div></div>'
-  +'<div class="card"><div class="stat-num">'+doneTasks+'/'+totalTasks+'</div><div class="muted small">tasks completed</div></div>'
-  +'<div class="card"><div class="stat-num">'+state.focusSessions.length+'</div><div class="muted small">focus sessions</div></div>'
-  +'<div class="card"><div class="stat-num">'+state.notes.length+'</div><div class="muted small">notes saved</div></div></div>'
+  +'<div class="grid grid4"><div class="card stat-card"><span class="deco d1"></span><div class="stat-num">'+totalMin+'</div><div class="muted small">focus minutes logged</div></div>'
+  +'<div class="card stat-card"><span class="deco d2"></span><div class="stat-num">'+doneTasks+'/'+totalTasks+'</div><div class="muted small">tasks completed</div></div>'
+  +'<div class="card stat-card"><div class="stat-num">'+state.focusSessions.length+'</div><div class="muted small">focus sessions</div></div>'
+  +'<div class="card stat-card"><div class="stat-num">'+state.notes.length+'</div><div class="muted small">notes saved</div></div></div>'
   +'<div class="grid grid2" style="margin-top:16px"><div class="card"><h3>Focus minutes — last 7 days</h3>'
   +last7.map(function(x){return '<div class="bar-row"><span>'+x.label+' · '+fmtDate(x.date)+'</span><b>'+x.min+' min</b></div><div class="progress"><i style="width:'+Math.round(x.min/max7*100)+'%"></i></div>';}).join('')+'</div>'
   +'<div class="card"><h3>Focus by subject</h3>'
@@ -608,9 +611,43 @@ document.addEventListener('input', function(ev){
     var b=ev.target.closest('.card'); if(b){ var num=b.querySelector('.bar-row b'); if(num) num.textContent=state.goals[i].progress+'%'; var bar=b.querySelector('.progress>i'); if(bar) bar.style.width=state.goals[i].progress+'%'; }
   }
 });
+/* ---------- Command palette (Ctrl/Cmd+K) ---------- */
+var PALETTE_CMDS = [
+  {label:'Add a task', hint:'Task', run:function(){ closePalette(); go('home'); setTimeout(function(){ var f=document.querySelector('[data-form="task"] input'); if(f) f.focus(); },80); }},
+  {label:'New note', hint:'Notes', run:function(){ closePalette(); document.querySelector('[data-action="new-note"]').click(); }},
+  {label:'Start a focus session', hint:'Focus', run:function(){ closePalette(); go('focus'); }},
+  {label:'Open Planner', hint:'Planner', run:function(){ closePalette(); go('planner'); }},
+  {label:'Open My Study', hint:'Study', run:function(){ closePalette(); go('study'); }},
+  {label:'Ask Buddy AI', hint:'Buddy', run:function(){ closePalette(); go('buddy'); }},
+  {label:'New project', hint:'Projects', run:function(){ closePalette(); go('projects'); }},
+  {label:'Open Goals', hint:'Goals', run:function(){ closePalette(); go('goals'); }},
+  {label:'Open Analytics', hint:'Analytics', run:function(){ closePalette(); go('analytics'); }},
+  {label:'Toggle light / dark theme', hint:'Theme', run:function(){ closePalette(); $('#themeBtn').click(); }}
+];
+var paletteSel = 0;
+function paletteItems(q){
+  q=(q||'').toLowerCase();
+  return PALETTE_CMDS.filter(function(c){ return !q || c.label.toLowerCase().includes(q); });
+}
+function renderPalette(){
+  var q=$('#paletteInput').value;
+  var items=paletteItems(q);
+  paletteSel=Math.min(paletteSel, Math.max(0, items.length-1));
+  $('#paletteList').innerHTML = items.length ? items.map(function(c,i){
+    return '<button class="palette-item'+(i===paletteSel?' sel':'')+'" data-palette="'+i+'"><span>'+esc(c.label)+'</span><span class="kbd">'+esc(c.hint)+'</span></button>';
+  }).join('') : '<div class="empty">No matching command.</div>';
+}
+function openPalette(){ var b=$('#paletteBack'); if(!b) return; b.classList.remove('hidden'); paletteSel=0; renderPalette(); var inp=$('#paletteInput'); inp.value=''; setTimeout(function(){ inp.focus(); },30); }
+function closePalette(){ var b=$('#paletteBack'); if(b) b.classList.add('hidden'); }
 document.addEventListener('keydown', function(ev){
-  if((ev.ctrlKey||ev.metaKey) && ev.key.toLowerCase()==='k'){ ev.preventDefault(); var s=$('#globalSearch'); if(s) s.focus(); }
-  if(ev.key==='Escape') closeModal();
+  if((ev.ctrlKey||ev.metaKey) && ev.key.toLowerCase()==='k'){ ev.preventDefault(); openPalette(); return; }
+  if(ev.key==='Escape'){ closePalette(); closeModal(); return; }
+  if(!$('#paletteBack').classList.contains('hidden')){
+    var items=paletteItems($('#paletteInput').value);
+    if(ev.key==='ArrowDown'){ ev.preventDefault(); paletteSel=Math.min(paletteSel+1, items.length-1); renderPalette(); }
+    else if(ev.key==='ArrowUp'){ ev.preventDefault(); paletteSel=Math.max(paletteSel-1, 0); renderPalette(); }
+    else if(ev.key==='Enter'){ ev.preventDefault(); if(items[paletteSel]) items[paletteSel].run(); }
+  }
 });
 $('#globalSearch').addEventListener('input', function(){
   var q=this.value.trim().toLowerCase(); if(!q) return;
@@ -631,6 +668,14 @@ $('#bellBtn').addEventListener('click', function(){
   +'<div class="pill-row" style="margin-top:14px"><button class="btn primary" data-close-modal>Done</button></div>');
   // wire Done button
   var btn=document.querySelector('.modal [data-close-modal]'); if(btn) btn.addEventListener('click', closeModal);
+});
+
+$('#paletteInput').addEventListener('input', function(){ paletteSel=0; renderPalette(); });
+$('#paletteBack').addEventListener('click', function(ev){ if(ev.target===$('#paletteBack')) closePalette(); });
+$('#paletteList').addEventListener('click', function(ev){
+  var b=ev.target.closest('[data-palette]'); if(!b) return;
+  var items=paletteItems($('#paletteInput').value);
+  var cmd=items[parseInt(b.getAttribute('data-palette'),10)]; if(cmd) cmd.run();
 });
 
 /* ---------- INIT ---------- */

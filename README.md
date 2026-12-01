@@ -20,7 +20,7 @@ All 11 screens work and save automatically (localStorage):
 - **Analytics** — computed only from your real local records (focus minutes, task completion, focus by subject, last 7 days)
 - **Future Path** — a generic preparation timeline. Suggestions only — never presented as guaranteed outcomes
 
-Plus: universal search (`Ctrl/Cmd+K` focuses search, `Enter` jumps to Notes), command-style quick actions, notifications for overdue items, activity timeline, light + dark themes (saved), and a mobile-first layout with a curved glass bottom nav and a raised centre Focus button.
+Plus: command palette (`Ctrl/Cmd+K` — type to run any action, ↑/↓ + Enter), universal search (`Enter` in the top search jumps to Notes), a floating glass quick-action dock on desktop, notifications for overdue items, activity timeline, light + dark themes (saved, with a crossfade switch), and a mobile-first layout with a curved glass bottom nav and a raised centre Focus button.
 
 Design: **Calm Intelligence + Gen Z liquid glass** — warm `#F7F4EE` background, graphite sidebar, lavender `#A999DC` / blue `#96B8DA` / mint `#A8CDB8` / coral `#E88F85` / yellow `#EACB7F` accents, frosted-glass sidebar, cards, top bar, dock and modals over a soft aurora gradient, bold display type, big numbers, smooth 150–250 ms transitions with spring press feedback, and reduced-motion support.
 

@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<div class="aurora-balls" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
 <div class="app">
   <aside class="sidebar" aria-label="Main navigation">
     <div class="logo"><span class="logo-mark">S</span><span>StudentOS<small>study · plan · focus</small></span></div>
@@ -44,6 +45,19 @@
 </div>
 
 <nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation"></nav>
+<div class="dock" id="dock" aria-label="Quick actions">
+  <button data-action="new-task">＋ Task</button>
+  <button data-action="new-note">✎ Note</button>
+  <button class="primary" data-nav="focus">▶ Focus</button>
+  <button data-nav="planner">📅 Planner</button>
+  <button data-nav="buddy">🤖 Buddy</button>
+</div>
+<div class="palette-back hidden" id="paletteBack">
+  <div class="palette" role="dialog" aria-label="Command palette">
+    <input id="paletteInput" type="text" placeholder="Type a command or search…" autocomplete="off">
+    <div class="palette-list" id="paletteList"></div>
+  </div>
+</div>
 <div class="toast-wrap" id="toasts" aria-live="polite"></div>
 <div id="modalRoot"></div>
 
