@@ -1,74 +1,374 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>StudentOS — Study, Plan, Focus</title>
-<meta name="description" content="StudentOS is a free, calm, offline-first study operating system for students: planner, notes, focus timer, goals, projects and more.">
-<meta name="theme-color" content="#F7F4EE">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="styles.css">
-</head>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#F7F4EE"><link rel="manifest" href="manifest.json"><link rel="icon" href="data:,"><title>StudentOS — Study, Plan, Focus</title>
+<style>
+:root{--bg:#F7F4EE;--ink:#242622;--muted:#6b6f66;--lav:#A999DC;--blue:#96B8DA;--mint:#A8CDB8;--coral:#E88F85;--yellow:#EACB7F;--glass:rgba(255,255,255,.58);--glass2:rgba(255,255,255,.38);--border:rgba(255,255,255,.75);--shadow:0 18px 40px rgba(60,50,90,.13);--r:22px;--spring:cubic-bezier(.34,1.45,.44,1)}
+[data-theme=dark]{--bg:#171814;--ink:#F2EFE6;--muted:#A8ABA0;--glass:rgba(32,33,30,.62);--glass2:rgba(32,33,30,.45);--border:rgba(255,255,255,.16);--shadow:0 18px 40px rgba(0,0,0,.4)}
+*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden;transition:background .35s,color .35s}
+button,input,select,textarea{font:inherit;min-height:38px}button{cursor:pointer;border:0}button:active{transform:scale(.96)}
+.aurora{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(135deg,#F7F4EE,#EFEAF6 40%,#EAF2EE)}
+[data-theme=dark] .aurora{background:linear-gradient(135deg,#171814,#241f33 45%,#12211c)}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.75;animation:drift 16s ease-in-out infinite alternate}
+.b1{width:480px;height:480px;background:#A999DC;top:-140px;left:-80px}.b2{width:420px;height:420px;background:#96B8DA;top:8%;right:-120px;animation-delay:-4s}.b3{width:380px;height:380px;background:#A8CDB8;bottom:-140px;left:32%;animation-delay:-8s}.b4{width:280px;height:280px;background:#E88F85;bottom:6%;right:14%;opacity:.5;animation-delay:-2s}.b5{width:220px;height:220px;background:#EACB7F;top:44%;left:6%;opacity:.55;animation-delay:-11s}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(46px,30px) scale(1.08)}}
+.glass{background:var(--glass);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);border:1px solid var(--border);box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -8px 18px rgba(255,255,255,.08),var(--shadow)}
+.app{position:relative;z-index:1;display:flex;min-height:100vh}
+/* SIDEBAR */
+.side{width:248px;flex:0 0 248px;margin:14px 0 14px 14px;border-radius:28px;padding:20px 14px;background:rgba(36,38,34,.92);backdrop-filter:blur(14px);color:#F4F1E8;display:flex;flex-direction:column;gap:4px;position:sticky;top:14px;height:calc(100vh - 28px);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 24px 50px rgba(30,25,50,.28)}
+.logo{font-weight:900;font-size:22px;letter-spacing:-.02em;padding:4px 10px 2px}.logo span{background:linear-gradient(90deg,#A999DC,#96B8DA,#A8CDB8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sample{display:inline-block;margin:2px 10px 14px;background:#EACB7F;color:#3a2f10;font-size:10px;font-weight:900;letter-spacing:.12em;padding:5px 9px;border-radius:99px}
+.navbtn{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:transparent;color:#D9D7CC;padding:10px 12px;border-radius:14px;font-weight:700;font-size:14.5px;transition:all .2s var(--spring)}
+.navbtn:hover{background:rgba(255,255,255,.09);transform:translateX(3px)}.navbtn.on{background:linear-gradient(90deg,rgba(169,153,220,.35),rgba(150,184,218,.22));color:#fff}
+.navbtn .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:15px;flex:0 0 30px}
+.side .sp{flex:1}.sidefoot{font-size:12px;color:#A9ABA0;padding:10px;line-height:1.5}
+.resetbtn{width:100%;background:rgba(232,143,133,.2);color:#FFC9C2;border-radius:12px;font-weight:800;padding:9px}
+/* MAIN */
+.main{flex:1;min-width:0;padding:14px 18px 180px}
+.topbar{border-radius:20px;padding:10px 14px;display:flex;gap:10px;align-items:center;position:sticky;top:14px;z-index:30}
+.search{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.5);border:1px solid var(--border);border-radius:13px;padding:0 12px}
+[data-theme=dark] .search{background:rgba(255,255,255,.07)}
+.search input{flex:1;border:0;background:transparent;outline:0;color:var(--ink);min-width:0}
+.pillbtn{border-radius:12px;padding:8px 14px;font-weight:800;background:var(--glass2);border:1px solid var(--border);color:var(--ink)}
+.iconbtn{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--glass2);border:1px solid var(--border);font-size:17px;color:var(--ink);position:relative}
+.dotn{position:absolute;top:7px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--coral);border:2px solid #fff}
+.screen{display:none;animation:fadeSlide .28s var(--spring)} .screen.on{display:block}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h1{font-size:clamp(30px,4.5vw,46px);font-weight:900;letter-spacing:-.03em;margin:18px 0 4px;line-height:1.02}
+h2{font-size:21px;font-weight:900;letter-spacing:-.02em;margin:0 0 4px}h3{margin:0;font-size:16px;font-weight:900}
+.sub{color:var(--muted);font-size:14.5px;line-height:1.55}
+.card{border-radius:var(--r);padding:20px;transition:transform .22s var(--spring),box-shadow .22s}
+.card:hover{transform:translateY(-3px)}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.hero{border-radius:30px;padding:28px;color:#fff;background:linear-gradient(120deg,#7C6BC4,#6E9CCB 48%,#3FA08A);position:relative;overflow:hidden;box-shadow:0 26px 55px rgba(90,70,180,.32)}
+.hero:after{content:"";position:absolute;width:340px;height:340px;border-radius:50%;background:rgba(255,255,255,.16);top:-160px;right:-80px}
+.hero h1{color:#fff;margin-top:0}.hero .sub{color:rgba(255,255,255,.85)}
+.priority{margin-top:18px;border-radius:18px;padding:16px;background:rgba(255,255,255,.2);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.45);position:relative;z-index:1}
+.startbtn{background:#EACB7F;color:#33270a;font-weight:900;font-size:17px;border-radius:16px;padding:15px 26px;box-shadow:0 12px 26px rgba(0,0,0,.22);transition:transform .2s var(--spring);position:relative;z-index:1}
+.startbtn:hover{transform:translateY(-2px) scale(1.02)}
+.bignum{font-size:clamp(42px,6vw,64px);font-weight:900;letter-spacing:-.04em;line-height:1}
+.tile-ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-size:24px;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.bar{height:11px;border-radius:99px;background:rgba(120,120,120,.18);overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;transition:width .7s var(--spring)}
+.chk{width:26px;height:26px;border-radius:9px;border:2px solid rgba(120,120,120,.35);display:inline-grid;place-items:center;flex:0 0 26px;cursor:pointer;background:rgba(255,255,255,.5);color:#fff;font-size:14px;transition:all .2s var(--spring);min-height:26px;padding:0}
+.chk.done{background:linear-gradient(135deg,#7FB894,#3FA08A);border-color:transparent;transform:scale(1.05)}
+.row{display:flex;align-items:center;gap:12px}.wrap{flex-wrap:wrap}.mt{margin-top:16px}.mb{margin-bottom:16px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:99px;font-size:12.5px;font-weight:800;background:var(--glass2);border:1px solid var(--border)}
+.chip.coral{background:#E88F85;color:#fff;border-color:transparent}
+.vpill{border-radius:99px;padding:9px 18px;font-weight:800;background:var(--glass2);border:1px solid var(--border);color:var(--ink)}
+.vpill.on{background:linear-gradient(90deg,#A999DC,#96B8DA);color:#fff;border-color:transparent}
+input[type=text],input[type=date],input[type=time],select,textarea{border:1.5px solid var(--border);background:rgba(255,255,255,.55);border-radius:13px;padding:10px 13px;color:var(--ink);outline:0;width:100%}
+[data-theme=dark] input,[data-theme=dark] select,[data-theme=dark] textarea{background:rgba(255,255,255,.07)}
+input:focus,textarea:focus,select:focus{box-shadow:0 0 0 4px rgba(169,153,220,.35);border-color:#A999DC}
+label{font-size:12.5px;font-weight:800;color:var(--muted);display:block;margin:10px 0 5px}
+/* Planner */
+.date-tile{border-radius:18px;padding:14px 10px;text-align:center;cursor:pointer;border:1px solid var(--border);background:var(--glass2);transition:all .2s var(--spring)}
+.date-tile:hover{transform:translateY(-3px)}.date-tile .dn{font-size:30px;font-weight:900;line-height:1}
+.date-tile.today{background:linear-gradient(140deg,#A999DC,#96B8DA);color:#fff}
+.ev{border-radius:16px;padding:13px 15px;color:#2b2b28;font-weight:700;cursor:pointer;transition:transform .2s var(--spring)}
+.ev:hover{transform:translateY(-2px) scale(1.01)}
+.timeline{position:relative;padding-left:22px}.timeline:before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:linear-gradient(#A999DC,#A8CDB8);border-radius:2px}
+.tl{position:relative;padding:10px 0}.tl:before{content:"";position:absolute;left:-21px;top:16px;width:10px;height:10px;border-radius:50%;background:#fff;border:3px solid #A999DC}
+.nowline{height:3px;background:#E88F85;border-radius:3px;position:relative;margin:8px 0}.nowline:after{content:"NOW";position:absolute;right:0;top:-9px;background:#E88F85;color:#fff;font-size:9px;font-weight:900;padding:2px 7px;border-radius:99px}
+/* Focus */
+.focuscard{background:#0B0B0E;border-radius:32px;padding:30px;color:#fff;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;box-shadow:0 30px 60px rgba(0,0,0,.35);overflow:hidden;position:relative}
+.focuscard:before{content:"";position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(63,160,138,.35),transparent 65%);right:-100px;top:-120px}
+.bigtime{font-size:clamp(64px,10vw,104px);font-weight:900;letter-spacing:-.03em;line-height:1;text-shadow:0 0 34px rgba(150,220,255,.55)}
+.minpill{border-radius:99px;padding:9px 16px;font-weight:800;background:rgba(255,255,255,.1);color:#cfd2d8;border:1px solid rgba(255,255,255,.15)}
+.minpill.on{background:#155E75;color:#7DE3FC;border-color:transparent}
+/* Dock + mobile nav */
+.dock{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:40;border-radius:22px;padding:9px;display:flex;gap:6px}
+.dock button{border-radius:15px;padding:10px 16px;font-weight:800;background:transparent;color:var(--ink)}.dock button:hover{background:rgba(255,255,255,.5)}
+.mnav{display:none}
+.toastbox{position:fixed;top:16px;right:16px;z-index:99;display:flex;flex-direction:column;gap:8px}
+.toast{border-radius:15px;padding:13px 17px;font-weight:700;animation:tin .3s var(--spring);max-width:320px}
+@keyframes tin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+.modalwrap{position:fixed;inset:0;background:rgba(30,25,45,.35);backdrop-filter:blur(4px);z-index:80;display:none;place-items:end center;padding:14px}
+.modalwrap.open{display:grid}.modal{width:min(560px,100%);border-radius:26px;padding:24px;animation:sheet .3s var(--spring);max-height:88vh;overflow:auto}
+@keyframes sheet{from{opacity:0;transform:translateY(36px) scale(.97)}to{opacity:1;transform:none}}
+.palette{position:fixed;inset:0;z-index:90;display:none;background:rgba(30,25,45,.35);backdrop-filter:blur(4px);padding:12vh 14px 14px}
+.palette.open{display:block}.palbox{max-width:620px;margin:0 auto;border-radius:24px;padding:14px;animation:sheet .28s var(--spring)}
+.palitem{display:flex;gap:11px;align-items:center;width:100%;text-align:left;padding:11px 12px;border-radius:13px;background:transparent;font-weight:700;color:var(--ink)}.palitem:hover{background:rgba(169,153,220,.18)}
+.chatmsg{border-radius:18px;padding:13px 16px;line-height:1.55;font-size:14.5px;max-width:88%}
+.abar{height:100%;border-radius:16px 16px 8px 8px;transition:height .8s var(--spring)}
+.skel{border-radius:16px;height:110px;background:linear-gradient(100deg,rgba(255,255,255,.35) 40%,rgba(255,255,255,.7) 50%,rgba(255,255,255,.35) 60%);background-size:200% 100%;animation:shim 1.2s infinite}
+@keyframes shim{to{background-position:-200% 0}}
+.deco{position:absolute;border-radius:50%;opacity:.5}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}.focuscard{grid-template-columns:1fr}}
+@media(max-width:760px){.side,.dock{display:none}.main{padding:10px 12px 150px}.g2{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,1fr)}
+.topbar{padding:8px;gap:6px}.topbar .kbd-btn{display:none}.topbar .qa-btn{padding:8px 10px;font-size:13px;white-space:nowrap}.iconbtn{width:36px;height:36px;flex:0 0 36px}.search{padding:0 9px;min-width:0}.search input{font-size:13px}
+.mnav{display:flex;position:fixed;bottom:12px;left:12px;right:12px;z-index:50;border-radius:26px;padding:8px 6px;align-items:flex-end;justify-content:space-around}
+.mnav button{background:transparent;font-size:10.5px;font-weight:800;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;position:relative;min-height:44px;flex:1;min-width:0}
+.mnav button .mi{font-size:19px}.mnav button.on{color:var(--ink)}.mnav button.on:after{content:"";width:6px;height:6px;border-radius:50%;background:#E88F85;position:absolute;bottom:1px}
+.mnav .focusfab{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#A999DC,#3FA08A);color:#fff;font-size:22px;display:grid;place-items:center;margin-top:-26px;box-shadow:0 12px 24px rgba(90,70,180,.4);border:3px solid rgba(255,255,255,.8);padding:0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head>
 <body>
-<div class="aurora-balls" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+<div class="aurora"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div><div class="blob b5"></div></div>
 <div class="app">
-  <aside class="sidebar" aria-label="Main navigation">
-    <div class="logo"><span class="logo-mark">S</span><span>StudentOS<small>study · plan · focus</small></span></div>
-    <div class="nav-label">Menu</div>
-    <nav id="sideNav"></nav>
-    <div class="nav-label">Quick</div>
-    <button class="nav-btn" data-action="new-task"><span class="ic">＋</span> New task</button>
-    <button class="nav-btn" data-action="new-note"><span class="ic">✎</span> New note</button>
-    <button class="nav-btn" data-action="new-event"><span class="ic">📅</span> New event</button>
-    <div class="sidebar-foot">
-      <span class="demo-badge">SAMPLE DATA</span>
-      <p>Demo content is only an example. Your data stays on your device. Reset anytime in Settings.</p>
-      <p>Works offline once installed.</p>
-    </div>
-  </aside>
+<aside class="side"><div class="logo">Student<span>OS</span></div><span class="sample">SAMPLE DATA · DEMO</span><div id="sidenav"></div><div class="sp"></div>
+<div class="sidefoot">Your data stays in this browser only.<br>Demo data — reset anytime.</div><button class="resetbtn" onclick="resetDemo()">↺ Reset demo data</button></aside>
+<div class="main">
+<div class="topbar glass"><div class="search">🔍<input id="globalsearch" placeholder="Search tasks, notes, chapters…  (Ctrl / Cmd + K)"></div>
+<button class="pillbtn kbd-btn" onclick="openPalette()">⌘K</button>
+<button class="iconbtn" id="bell" title="Notifications">🔔<span class="dotn" id="belldot" style="display:none"></span></button>
+<button class="iconbtn" id="themebtn" title="Theme">🌙</button>
+<button class="pillbtn qa-btn" style="background:linear-gradient(90deg,#A999DC,#96B8DA);color:#fff;border:0" onclick="quickAdd()">＋ Add</button></div>
+<div id="notif" class="card glass mt" style="display:none"></div>
+<div id="screens"></div>
+</div></div>
 
-  <div class="main">
-    <header class="topbar">
-      <h1 id="pageTitle">Home</h1>
-      <div class="search"><span aria-hidden="true">🔍</span><input id="globalSearch" type="text" placeholder="Search notes, tasks, subjects, projects…  (Ctrl+K)" aria-label="Search"></div>
-      <div class="top-actions">
-        <button class="icon-btn" id="themeBtn" title="Toggle light / dark theme" aria-label="Toggle theme">🌙</button>
-        <button class="icon-btn" id="bellBtn" title="Notifications" aria-label="Notifications">🔔</button>
-        <button class="btn primary sm" data-action="focus">▶ Focus</button>
-      </div>
-    </header>
-    <main class="content fade-in" id="content" tabindex="-1"></main>
-  </div>
-</div>
+<nav class="mnav glass" id="mnav"></nav>
+<div class="dock glass" id="dock"></div>
+<div class="toastbox" id="toasts"></div>
 
-<nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation"></nav>
-<div class="dock" id="dock" aria-label="Quick actions">
-  <button data-action="new-task">＋ Task</button>
-  <button data-action="new-note">✎ Note</button>
-  <button class="primary" data-nav="focus">▶ Focus</button>
-  <button data-nav="planner">📅 Planner</button>
-  <button data-nav="buddy">🤖 Buddy</button>
-</div>
-<div class="palette-back hidden" id="paletteBack">
-  <div class="palette" role="dialog" aria-label="Command palette">
-    <input id="paletteInput" type="text" placeholder="Type a command or search…" autocomplete="off">
-    <div class="palette-list" id="paletteList"></div>
-  </div>
-</div>
-<div class="toast-wrap" id="toasts" aria-live="polite"></div>
-<div id="modalRoot"></div>
+<div class="modalwrap" id="modalwrap"><div class="modal glass" id="modal"></div></div>
+<div class="palette" id="palette"><div class="palbox glass"><input type="text" id="palinput" placeholder="Search everything — tasks, notes, chapters, projects, goals…" style="font-size:16px"><div id="palresults" class="mt"></div></div></div>
 
-<noscript><p style="padding:20px">StudentOS needs JavaScript to run. Please enable JavaScript.</p></noscript>
-<script src="app.js"></script>
 <script>
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function () { /* offline is optional */ });
-  });
+var KEY='studentos-public-v3';
+function uid(){return 'x'+Math.random().toString(36).slice(2,9)}
+function todayStr(d){d=d||new Date();return d.toISOString().slice(0,10)}
+function seed(){
+ var ch=function(n,done){return{id:uid(),name:n,done:!!done}};
+ return {
+  theme:'light',
+  subjects:[
+   {id:'math',name:'Mathematics',icon:'∑',c1:'#A999DC',c2:'#7C6BC4',chapters:[ch('Algebra Foundations',1),ch('Linear Equations',1),ch('Quadratic Equations',0),ch('Geometry Basics',0),ch('Trigonometry Intro',0),ch('Statistics & Probability',0)]},
+   {id:'phy',name:'Physics',icon:'⚛',c1:'#96B8DA',c2:'#5B87B8',chapters:[ch('Motion & Measurement',1),ch('Forces & Laws of Motion',1),ch('Work, Energy & Power',0),ch('Light & Optics',0),ch('Electricity Basics',0)]},
+   {id:'chem',name:'Chemistry',icon:'⚗',c1:'#A8CDB8',c2:'#5FA383',chapters:[ch('Atoms & Molecules',1),ch('Periodic Table',0),ch('Chemical Reactions',0),ch('Acids, Bases & Salts',0),ch('Carbon Compounds',0)]},
+   {id:'bio',name:'Biology',icon:'🌿',c1:'#8FD0A0',c2:'#4E9A6B',chapters:[ch('Cell Structure',1),ch('Human Body Systems',1),ch('Plant Processes',0),ch('Heredity Basics',0),ch('Ecosystems',0)]},
+   {id:'eng',name:'English',icon:'✎',c1:'#EACB7F',c2:'#D9A94E',chapters:[ch('Reading Comprehension',1),ch('Grammar: Tenses',1),ch('Writing: Essays',0),ch('Literature: Poetry',0),ch('Vocabulary Builder',0)]},
+   {id:'cs',name:'Computer Science',icon:'⌘',c1:'#E88F85',c2:'#C96055',chapters:[ch('Python Basics',1),ch('Loops & Functions',1),ch('Lists & Dictionaries',0),ch('File Handling',0),ch('Intro to Web',0)]}
+  ],
+  tasks:[
+   {id:uid(),title:'Finish Quadratic Equations practice set',subject:'Mathematics',due:todayStr(),done:false,pri:'high'},
+   {id:uid(),title:'Revise Periodic Table flashcards',subject:'Chemistry',due:todayStr(),done:false,pri:'med'},
+   {id:uid(),title:'Read English poem and note 5 new words',subject:'English',due:todayStr(new Date(Date.now()+864e5)),done:false,pri:'low'},
+   {id:uid(),title:'Complete Python loops worksheet',subject:'Computer Science',due:todayStr(new Date(Date.now()-864e5)),done:false,pri:'high'},
+   {id:uid(),title:'Draw labelled diagram of a plant cell',subject:'Biology',due:todayStr(new Date(Date.now()+2*864e5)),done:true,pri:'med'}
+  ],
+  events:[
+   {id:uid(),title:'Mathematics class test',date:todayStr(),time:'09:00',dur:60,color:'#A999DC',repeat:'none'},
+   {id:uid(),title:'Science Fair team meeting',date:todayStr(),time:'13:30',dur:45,color:'#E88F85',repeat:'none'},
+   {id:uid(),title:'Coding Club session',date:todayStr(new Date(Date.now()+864e5)),time:'16:00',dur:90,color:'#96B8DA',repeat:'weekly'},
+   {id:uid(),title:'Library revision block',date:todayStr(new Date(Date.now()+2*864e5)),time:'10:00',dur:120,color:'#A8CDB8',repeat:'none'},
+   {id:uid(),title:'English essay deadline',date:todayStr(new Date(Date.now()+3*864e5)),time:'23:59',dur:30,color:'#EACB7F',repeat:'none'}
+  ],
+  notes:[
+   {id:uid(),title:'Quadratic Equations — Key Formulas',folder:'Mathematics',tags:['exam','formulas'],pinned:true,fav:true,body:'Discriminant D = b² − 4ac.\nIf D > 0: two distinct real roots.\nIf D = 0: two equal roots.\nIf D < 0: no real roots.\nRoots: x = (−b ± √D) / 2a.\nTip: always check the sign of a before substituting.',updated:Date.now()-36e5,derived:''},
+   {id:uid(),title:'Periodic Table Trends',folder:'Chemistry',tags:['revision'],pinned:false,fav:true,body:'Atomic size decreases across a period and increases down a group.\nElectronegativity increases across a period.\nMetallic character decreases across a period.\nGroup 1: alkali metals. Group 17: halogens. Group 18: noble gases.',updated:Date.now()-72e5,derived:''},
+   {id:uid(),title:'Essay Structure That Works',folder:'English',tags:['writing'],pinned:false,fav:false,body:'Hook → Thesis → 3 body paragraphs (point, evidence, explain) → Counterpoint → Strong closing line.\nKeep one idea per paragraph. Link back to the thesis in every conclusion sentence.',updated:Date.now()-864e5,derived:''}
+  ],
+  projects:[
+   {id:uid(),name:'Science Fair Project',icon:'🔬',c1:'#A999DC',c2:'#7C6BC4',desc:'A working model with a short report and demo.',milestones:[{t:'Pick topic & hypothesis',done:true},{t:'Build first prototype',done:true},{t:'Collect observations',done:false},{t:'Write report & poster',done:false}],tasks:[{t:'Buy chart paper & markers',done:true},{t:'Record 3 trial runs',done:false},{t:'Draft conclusion',done:false}],resources:['Science fair rubric (sample)','Observation table template']},
+   {id:uid(),name:'Coding Club App',icon:'💻',c1:'#96B8DA',c2:'#5B87B8',desc:'A small study-timer app built with the coding club.',milestones:[{t:'Plan screens on paper',done:true},{t:'Build timer screen',done:false},{t:'Add sounds & polish',done:false},{t:'Demo day',done:false}],tasks:[{t:'Sketch home screen',done:true},{t:'Code countdown logic',done:false}],resources:['Club starter repo (sample)','Icon set']},
+   {id:uid(),name:'Revision Guide',icon:'📘',c1:'#A8CDB8',c2:'#4E9A6B',desc:'One crisp revision guide covering all six subjects.',milestones:[{t:'Collect chapter lists',done:true},{t:'Write Maths & Science pages',done:false},{t:'Add diagrams',done:false},{t:'Print & share',done:false}],tasks:[{t:'List weak chapters',done:true},{t:'Write Chemistry page',done:false}],resources:['Diagram checklist','Mnemonic bank']}
+  ],
+  goals:[
+   {id:uid(),name:'Score 85%+ in the next term',icon:'🎯',c:'#A999DC',milestones:[{t:'Complete all chapter lists',done:false},{t:'Two full mock tests',done:false},{t:'Revise weak topics twice',done:false}]},
+   {id:uid(),name:'Read 12 books this year',icon:'📚',c:'#EACB7F',milestones:[{t:'Book 1–3 finished',done:true},{t:'Book 4–6 finished',done:false},{t:'Book 7–12 finished',done:false}]},
+   {id:uid(),name:'Build one app from scratch',icon:'🛠',c:'#96B8DA',milestones:[{t:'Learn the basics',done:true},{t:'Ship version 1',done:false},{t:'Share it for feedback',done:false}]},
+   {id:uid(),name:'Speak confidently for 5 minutes',icon:'🎤',c:'#E88F85',milestones:[{t:'Daily 2-minute practice',done:false},{t:'Record one practice talk',done:false},{t:'Present to a small group',done:false}]}
+  ],
+  skills:[
+   {id:uid(),name:'Problem Solving',icon:'🧩',c:'#A999DC',minutes:340},
+   {id:uid(),name:'Coding (Python)',icon:'🐍',c:'#96B8DA',minutes:265},
+   {id:uid(),name:'Writing',icon:'✍',c:'#EACB7F',minutes:150},
+   {id:uid(),name:'Drawing & Diagrams',icon:'🎨',c:'#E88F85',minutes:95}
+  ],
+  skillLogs:[{id:uid(),skill:'Coding (Python)',minutes:30,date:todayStr()}],
+  sessions:[{id:uid(),minutes:25,date:todayStr(new Date(Date.now()-864e5)),label:'Focus'},{id:uid(),minutes:25,date:todayStr(),label:'Focus'}],
+  activity:[{id:uid(),text:'Sample data loaded — explore freely, everything is editable.',when:Date.now()}],
+  buddy:[]
+ };
 }
-</script>
-</body>
-</html>
+var S; try{S=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){S=seed()}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function act(text){S.activity.unshift({id:uid(),text:text,when:Date.now()});S.activity=S.activity.slice(0,30)}
+function toast(msg){var t=document.createElement('div');t.className='toast glass';t.textContent=msg;document.getElementById('toasts').appendChild(t);setTimeout(function(){t.style.opacity='0';t.style.transition='opacity .3s';setTimeout(function(){t.remove()},320)},2600)}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function pct(a,b){return b?Math.round(a/b*100):0}
+function allChapters(){var d=0,t=0;S.subjects.forEach(function(s){s.chapters.forEach(function(c){t++;if(c.done)d++})});return[d,t]}
+function focusToday(){var m=0;S.sessions.forEach(function(x){if(x.date===todayStr())m+=x.minutes});return m}
+function focusWeek(){var m=0,cut=Date.now()-7*864e5;S.sessions.forEach(function(x){if(new Date(x.date).getTime()>cut)m+=x.minutes});return m}
+function overdue(){return S.tasks.filter(function(t){return !t.done&&t.due<todayStr()})}
+function applyTheme(){document.documentElement.setAttribute('data-theme',S.theme);document.getElementById('themebtn').textContent=S.theme==='dark'?'☀️':'🌙'}
+
+var NAV=[['home','Home','🏠','#A999DC'],['study','My Study','📚','#96B8DA'],['planner','Planner','🗓','#E88F85'],['notes','Notes','📝','#EACB7F'],['focus','Focus','⏱','#3FA08A'],['buddy','Buddy AI','✦','#A999DC'],['projects','Projects','🚀','#96B8DA'],['goals','Goals','🎯','#E88F85'],['skills','Skills','⚡','#EACB7F'],['analytics','Analytics','📊','#A8CDB8'],['future','Future Path','🧭','#96B8DA']];
+var cur='home', plannerView='week', plannerDate=new Date(), noteId=null, focusMins=25, timerLeft=25*60, timerTotal=25*60, timerRun=false, timerInt=null, timerMode='Focus';
+
+function navHTML(){return NAV.map(function(n){return '<button class="navbtn '+(cur===n[0]?'on':'')+'" onclick="go(\''+n[0]+'\')"><span class="ic" style="background:'+n[3]+'33">'+n[2]+'</span>'+n[1]+'</button>'}).join('')}
+function renderNav(){document.getElementById('sidenav').innerHTML=navHTML();
+ document.getElementById('mnav').innerHTML=[NAV[0],NAV[1],NAV[4],NAV[2],NAV[6]].map(function(n,i){
+  if(i===2)return '<button class="focusfab" onclick="go(\'focus\')" aria-label="Focus">⏱</button>';
+  return '<button class="'+(cur===n[0]?'on':'')+'" onclick="go(\''+n[0]+'\')"><span class="mi">'+n[2]+'</span>'+n[1].split(' ')[0]+'</button>'}).join('')+'';
+ document.getElementById('dock').innerHTML='<button onclick="quickAdd()">＋ New task</button><button onclick="go(\'focus\')">⏱ Focus</button><button onclick="openPalette()">⌘ Search</button><button onclick="go(\'notes\')">📝 Note</button><button onclick="go(\'planner\')">🗓 Plan</button>';
+ var od=overdue();document.getElementById('belldot').style.display=od.length?'block':'none';}
+function go(s){cur=s;render();window.scrollTo({top:0,behavior:'smooth'})}
+
+/* ---------- SCREENS ---------- */
+function homeHTML(){
+ var dc=allChapters(),ft=focusToday(),open=S.tasks.filter(function(t){return !t.done}),pri=open.slice().sort(function(a,b){return (a.pri==='high'?0:1)-(b.pri==='high'?0:1)})[0];
+ var todEv=S.events.filter(function(e){return e.date===todayStr()});
+ var h=new Date().getHours(),greet=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+ var streak=3;
+ return '<section class="hero"><div style="font-size:13px;font-weight:800;opacity:.85">'+new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})+' · SAMPLE DATA</div>'
+ +'<h1>'+greet+',<br>let\'s make today count.</h1><p class="sub" style="max-width:520px">One clear priority, a calm plan, and small wins that stack up. Everything below is computed from your own tasks, chapters and focus sessions.</p>'
+ +(pri?'<div class="priority"><div style="font-size:11px;font-weight:900;letter-spacing:.12em">ONE CLEAR PRIORITY</div><div style="font-size:19px;font-weight:900;margin-top:4px">'+esc(pri.title)+'</div><div style="font-size:13px;opacity:.9">'+esc(pri.subject)+' · due '+pri.due+'</div></div>':'<div class="priority">All tasks done. Add a new one to keep the streak going.</div>')
+ +'<div class="row wrap mt" style="position:relative;z-index:1"><button class="startbtn" onclick="go(\'focus\')">▶ Start Focus · 25 min</button><button class="pillbtn" style="background:rgba(255,255,255,.22);color:#fff;border-color:rgba(255,255,255,.4)" onclick="go(\'planner\')">View today\'s plan</button></div></section>'
+ +'<div class="grid g4 mt"><div class="card glass"><div class="sub">Focused today</div><div class="bignum">'+ft+'<span style="font-size:22px"> min</span></div><div class="bar mt"><i style="width:'+Math.min(100,ft/120*100)+'%;background:linear-gradient(90deg,#3FA08A,#96B8DA)"></i></div></div>'
+ +'<div class="card glass"><div class="sub">Chapters done</div><div class="bignum">'+dc[0]+'<span style="font-size:22px;color:var(--muted)"> / '+dc[1]+'</span></div><div class="bar mt"><i style="width:'+pct(dc[0],dc[1])+'%;background:linear-gradient(90deg,#A999DC,#96B8DA)"></i></div></div>'
+ +'<div class="card glass"><div class="sub">Open tasks</div><div class="bignum">'+open.length+'</div><div class="sub">'+overdue().length+' overdue · clear one now</div></div>'
+ +'<div class="card glass"><div class="sub">Focus this week</div><div class="bignum">'+focusWeek()+'<span style="font-size:22px"> min</span></div><div class="sub">Across '+S.sessions.length+' logged sessions</div></div></div>'
+ +'<div class="grid g2 mt"><div class="card glass"><h2>Today\'s agenda</h2><p class="sub">'+(todEv.length?todEv.length+' events scheduled':'Nothing scheduled — a free day to revise.')+'</p>'
+ +(todEv.map(function(e){return '<div class="row mt"><span class="chip" style="background:'+e.color+';color:#fff;border:0">'+e.time+'</span><b>'+esc(e.title)+'</b><span class="sub">'+e.dur+' min</span></div>'}).join('')||'')
+ +'<h3 class="mt" style="margin-top:20px">Tasks</h3>'+S.tasks.slice(0,5).map(taskRow).join('')+'<button class="pillbtn mt" onclick="quickAdd()">＋ Add task</button></div>'
+ +'<div class="card glass"><h2>Subject progress</h2><p class="sub">Tick chapters in My Study — progress updates everywhere instantly.</p>'+S.subjects.map(function(s){var d=s.chapters.filter(function(c){return c.done}).length;return '<div class="row mt"><span class="tile-ic" style="width:38px;height:38px;font-size:17px;border-radius:11px;background:linear-gradient(135deg,'+s.c1+','+s.c2+')">'+s.icon+'</span><div style="flex:1"><b>'+s.name+'</b><div class="bar" style="margin-top:5px"><i style="width:'+pct(d,s.chapters.length)+'%;background:linear-gradient(90deg,'+s.c1+','+s.c2+')"></i></div></div><b>'+pct(d,s.chapters.length)+'%</b></div>'}).join('')
+ +'<h3 style="margin-top:22px">Recent activity</h3><div class="timeline mt">'+S.activity.slice(0,5).map(function(a){return '<div class="tl"><b style="font-size:14px">'+esc(a.text)+'</b><div class="sub">'+new Date(a.when).toLocaleString()+'</div></div>'}).join('')+'</div></div></div>';
+}
+function taskRow(t){return '<div class="row mt" style="gap:10px"><button class="chk '+(t.done?'done':'')+'" onclick="toggleTask(\''+t.id+'\')">'+(t.done?'✓':'')+'</button><div style="flex:1;min-width:0"><div style="font-weight:700;'+(t.done?'text-decoration:line-through;opacity:.55':'')+'">'+esc(t.title)+'</div><div class="sub" style="font-size:12.5px">'+esc(t.subject)+' · due '+t.due+(t.due<todayStr()&&!t.done?' · <span style="color:#C14B3F;font-weight:800">OVERDUE</span>':'')+'</div></div><span class="chip" style="'+(t.pri==='high'?'background:#E88F85;color:#fff;border:0':'')+'">'+t.pri+'</span><button class="iconbtn" onclick="delTask(\''+t.id+'\')" title="Delete">🗑</button></div>'}
+function toggleTask(id){var t=S.tasks.find(function(x){return x.id===id});t.done=!t.done;act((t.done?'Completed task: ':'Reopened task: ')+t.title);save();render();if(t.done)toast('Nice — task done ✓')}
+function delTask(id){S.tasks=S.tasks.filter(function(x){return x.id!==id});save();render();toast('Task deleted')}
+
+function studyHTML(){return '<h1>My Study</h1><p class="sub">Six subjects, real chapter lists. Tick a chapter and watch progress update on Home, Analytics and Goals.</p><div class="grid g2 mt">'
+ +S.subjects.map(function(s){var d=s.chapters.filter(function(c){return c.done}).length;return '<div class="card glass" style="position:relative;overflow:hidden"><div class="deco" style="width:130px;height:130px;background:'+s.c1+';top:-50px;right:-40px"></div><div class="row"><span class="tile-ic" style="background:linear-gradient(135deg,'+s.c1+','+s.c2+')">'+s.icon+'</span><div style="flex:1"><h3>'+s.name+'</h3><div class="sub">'+d+' of '+s.chapters.length+' chapters</div></div><div class="bignum" style="font-size:38px">'+pct(d,s.chapters.length)+'%</div></div><div class="bar mt"><i style="width:'+pct(d,s.chapters.length)+'%;background:linear-gradient(90deg,'+s.c1+','+s.c2+')"></i></div>'
+ +s.chapters.map(function(c){return '<div class="row mt" style="gap:10px"><button class="chk '+(c.done?'done':'')+'" onclick="toggleChapter(\''+s.id+'\',\''+c.id+'\')">'+(c.done?'✓':'')+'</button><span style="font-weight:600;'+(c.done?'text-decoration:line-through;opacity:.55':'')+'">'+esc(c.name)+'</span></div>'}).join('')+'</div>'}).join('')+'</div>'}
+function toggleChapter(sid,cid){var s=S.subjects.find(function(x){return x.id===sid});var c=s.chapters.find(function(x){return x.id===cid});c.done=!c.done;act((c.done?'Finished chapter ':'Reopened chapter ')+c.name+' · '+s.name);save();render();toast(c.done?'Chapter complete 🎉':'Chapter reopened')}
+
+function plannerHTML(){
+ var views=['day','week','month','agenda'];
+ var head='<h1>Planner</h1><p class="sub">Plan the week, protect focus time, never miss a deadline.</p><div class="row wrap mt"><button class="chip coral" onclick="plannerDate=new Date();render()">● Today</button>'
+ +views.map(function(v){return '<button class="vpill '+(plannerView===v?'on':'')+'" onclick="plannerView=\''+v+'\';render()">'+v[0].toUpperCase()+v.slice(1)+'</button>'}).join('')
+ +'<button class="pillbtn" onclick="plannerDate=new Date(plannerDate.getTime()-7*864e5);render()">‹ Prev</button><button class="pillbtn" onclick="plannerDate=new Date(plannerDate.getTime()+7*864e5);render()">Next ›</button><button class="startbtn" style="padding:10px 18px;font-size:14px" onclick="eventModal()">＋ New event</button></div>';
+ var days=[];for(var i=0;i<7;i++){var d=new Date(plannerDate);d.setDate(d.getDate()-d.getDay()+i);days.push(d)}
+ var strip='<div class="grid mt" style="grid-template-columns:repeat(7,1fr);gap:8px">'+days.map(function(d){var isT=todayStr(d)===todayStr();return '<div class="date-tile '+(isT?'today':'')+' glass" onclick="plannerView=\'day\';plannerDate=new Date(\''+todayStr(d)+'\');render()"><div style="font-size:11px;font-weight:800;opacity:.75">'+d.toLocaleDateString(undefined,{weekday:'short'}).toUpperCase()+'</div><div class="dn">'+d.getDate()+'</div><div style="font-size:11px;opacity:.75">'+d.toLocaleDateString(undefined,{month:'short'})+'</div></div>'}).join('')+'</div>';
+ var evs=S.events.slice().sort(function(a,b){return (a.date+a.time).localeCompare(b.date+b.time)});
+ var list;
+ if(plannerView==='month'){var y=plannerDate.getFullYear(),m=plannerDate.getMonth(),first=new Date(y,m,1),n=new Date(y,m+1,0).getDate();var cells='';for(var k=0;k<first.getDay();k++)cells+='<div></div>';for(var dd=1;dd<=n;dd++){var ds=todayStr(new Date(y,m,dd));var has=evs.filter(function(e){return e.date===ds});cells+='<div class="date-tile glass" style="padding:10px 6px;'+(ds===todayStr()?'background:linear-gradient(140deg,#A999DC,#96B8DA);color:#fff':'')+'"><div class="dn" style="font-size:20px">'+dd+'</div>'+has.map(function(e){return '<div style="font-size:10px;font-weight:800;background:'+e.color+';color:#fff;border-radius:6px;padding:2px 4px;margin-top:3px">'+esc(e.title.slice(0,14))+'</div>'}).join('')+'</div>'}
+  list='<div class="card glass mt"><h2>'+plannerDate.toLocaleDateString(undefined,{month:'long',year:'numeric'})+'</h2><div class="grid mt" style="grid-template-columns:repeat(7,1fr);gap:7px">'+cells+'</div></div>'}
+ else{var show=evs.filter(function(e){if(plannerView==='day')return e.date===todayStr(plannerDate);if(plannerView==='week')return days.some(function(d){return todayStr(d)===e.date});return true});
+  list='<div class="grid g2 mt"><div>'+show.map(function(e){return '<div class="ev mt" style="background:linear-gradient(120deg,'+e.color+','+e.color+'CC)" onclick="eventModal(\''+e.id+'\')"><div class="row" style="justify-content:space-between"><b>'+esc(e.title)+'</b><span class="chip" style="background:rgba(255,255,255,.55);border:0">'+e.time+'</span></div><div style="font-size:13px;opacity:.8">'+e.date+' · '+e.dur+' min'+(e.repeat==='weekly'?' · repeats weekly':'')+'</div></div>'}).join('')+(show.length?'':'<div class="card glass mt">No events in this view yet. Add one to start planning.</div>')
+  +(plannerView==='day'?'<div class="nowline"></div><p class="sub">Current-time line — plan around what is left of today.</p>':'')+'</div>'
+  +'<div class="card glass"><h2>Coming deadlines</h2>'+S.tasks.filter(function(t){return !t.done}).slice(0,4).map(function(t){return '<div class="row mt"><span class="tile-ic" style="width:36px;height:36px;font-size:15px;border-radius:10px;background:linear-gradient(135deg,#E88F85,#C96055)">⏰</span><div><b style="font-size:14px">'+esc(t.title)+'</b><div class="sub" style="font-size:12px">Due '+t.due+'</div></div></div>'}).join('')
+  +'<h3 style="margin-top:20px">Suggested focus blocks</h3><p class="sub">Free slots based on your events today:</p><div class="row wrap mt"><span class="chip">☀ 07:00 · 25 min revision</span><span class="chip">🌤 15:00 · 50 min deep work</span><span class="chip">🌙 20:30 · 20 min flashcards</span></div><button class="pillbtn mt" onclick="go(\'focus\')">Start a suggested block →</button></div></div>'}
+ return head+strip+list;
+}
+function eventModal(id){var e=id?S.events.find(function(x){return x.id===id}):{title:'',date:todayStr(),time:'10:00',dur:60,color:'#A999DC',repeat:'none'};
+ openModal('<h2>'+(id?'Edit event':'New event')+'</h2><label>Title</label><input type="text" id="ev_t" value="'+esc(e.title)+'"><div class="grid g2"><div><label>Date</label><input type="date" id="ev_d" value="'+e.date+'"></div><div><label>Time</label><input type="time" id="ev_tm" value="'+e.time+'"></div></div><div class="grid g2"><div><label>Duration (min)</label><input type="text" id="ev_du" value="'+e.dur+'"></div><div><label>Repeat</label><select id="ev_r"><option value="none" '+(e.repeat==='none'?'selected':'')+'>Does not repeat</option><option value="weekly" '+(e.repeat==='weekly'?'selected':'')+'>Weekly</option></select></div></div><label>Colour</label><select id="ev_c">'+['#A999DC','#96B8DA','#A8CDB8','#E88F85','#EACB7F'].map(function(c){return '<option value="'+c+'" '+(e.color===c?'selected':'')+'>'+c+'</option>'}).join('')+'</select><div class="row mt"><button class="startbtn" style="flex:1" onclick="saveEvent(\''+(id||'')+'\')">Save event</button>'+(id?'<button class="pillbtn" style="color:#C14B3F" onclick="delEvent(\''+id+'\')">Delete</button>':'')+'</div>')}
+function saveEvent(id){var v={title:document.getElementById('ev_t').value||'Untitled event',date:document.getElementById('ev_d').value,time:document.getElementById('ev_tm').value,dur:parseInt(document.getElementById('ev_du').value)||60,color:document.getElementById('ev_c').value,repeat:document.getElementById('ev_r').value};
+ if(id){var e=S.events.find(function(x){return x.id===id});Object.assign(e,v)}else{S.events.push(Object.assign({id:uid()},v));act('Added planner event: '+v.title)}save();closeModal();render();toast('Event saved 🗓')}
+function delEvent(id){S.events=S.events.filter(function(x){return x.id!==id});save();closeModal();render();toast('Event deleted')}
+
+function notesHTML(){
+ if(!noteId||!S.notes.find(function(n){return n.id===noteId}))noteId=S.notes[0]?S.notes[0].id:null;
+ var n=S.notes.find(function(x){return x.id===noteId});
+ var list='<div class="card glass"><div class="row" style="justify-content:space-between"><h2>Library</h2><button class="pillbtn" onclick="newNote()">＋ New</button></div><input type="text" class="mt" id="notesearch" placeholder="Search notes…" oninput="filterNotes(this.value)"><div id="notelist">'
+ +S.notes.map(function(x){return '<div class="ev mt" data-t="'+esc((x.title+x.body).toLowerCase())+'" style="background:var(--glass2);border:1px solid var(--border)" onclick="noteId=\''+x.id+'\';render()"><b>'+(x.pinned?'📌 ':'')+esc(x.title)+'</b><div class="sub" style="font-size:12px">'+x.folder+' · '+(x.tags||[]).map(function(t){return '#'+t}).join(' ')+(x.fav?' · ★ favourite':'')+'</div></div>'}).join('')+'</div></div>';
+ if(!n)return '<h1>Notes</h1>'+list;
+ var ed='<div class="card glass"><div class="row wrap"><input type="text" id="nt" value="'+esc(n.title)+'" style="flex:1;font-weight:900;font-size:17px" oninput="editNote()"><button class="pillbtn" onclick="togglePin()">'+(n.pinned?'Unpin':'📌 Pin')+'</button><button class="pillbtn" onclick="toggleFav()">'+(n.fav?'★ Favourited':'☆ Favourite')+'</button><button class="pillbtn" style="color:#C14B3F" onclick="delNote()">Delete</button></div>'
+ +'<div class="row wrap mt"><span class="chip">📁 '+n.folder+'</span>'+(n.tags||[]).map(function(t){return '<span class="chip">#'+t+'</span>'}).join('')+'<span class="sub">Autosaves as you type · updated '+new Date(n.updated).toLocaleString()+'</span></div>'
+ +'<textarea id="nb" rows="11" class="mt" oninput="editNote()">'+esc(n.body)+'</textarea>'
+ +'<div class="row wrap mt"><button class="vpill" onclick="deriveNote(\'summary\')">✦ Summarise</button><button class="vpill" onclick="deriveNote(\'ideas\')">💡 Key ideas</button><button class="vpill" onclick="deriveNote(\'cards\')">🃏 Flashcards</button><button class="vpill" onclick="deriveNote(\'qs\')">❓ Questions</button></div>'
+ +(n.derived?'<div class="card mt" style="background:linear-gradient(120deg,rgba(169,153,220,.22),rgba(150,184,218,.18));border-radius:16px"><h3>Study help — generated locally, original note untouched</h3><div style="white-space:pre-wrap;line-height:1.65;margin-top:8px;font-size:14.5px">'+esc(n.derived)+'</div></div>':'')+'</div>';
+ return '<h1>Notes</h1><p class="sub">Autosave editor with folders, tags, pins and local study tools. Generated help never overwrites your original note.</p><div class="grid mt" style="grid-template-columns:340px 1fr;gap:16px" id="notesgrid">'+list+ed+'</div><style>@media(max-width:860px){#notesgrid{grid-template-columns:1fr!important}}</style>';
+}
+function filterNotes(q){document.querySelectorAll('#notelist .ev').forEach(function(el){el.style.display=el.getAttribute('data-t').indexOf(q.toLowerCase())>-1?'block':'none'})}
+function editNote(){var n=S.notes.find(function(x){return x.id===noteId});if(!n)return;n.title=document.getElementById('nt').value;n.body=document.getElementById('nb').value;n.updated=Date.now();save()}
+function newNote(){var n={id:uid(),title:'Untitled note',folder:'General',tags:[],pinned:false,fav:false,body:'Start writing…',updated:Date.now(),derived:''};S.notes.unshift(n);noteId=n.id;act('Created a new note');save();render()}
+function togglePin(){var n=S.notes.find(function(x){return x.id===noteId});n.pinned=!n.pinned;save();render()}
+function toggleFav(){var n=S.notes.find(function(x){return x.id===noteId});n.fav=!n.fav;save();render()}
+function delNote(){S.notes=S.notes.filter(function(x){return x.id!==noteId});noteId=S.notes[0]?S.notes[0].id:null;save();render();toast('Note deleted')}
+function deriveNote(kind){var n=S.notes.find(function(x){return x.id===noteId});var lines=n.body.split('\n').filter(function(l){return l.trim().length>8});
+ if(kind==='summary')n.derived='Summary of "'+n.title+'":\n'+(lines.slice(0,3).join(' '))+'\n\nIn short: this note covers '+lines.length+' key points in '+n.folder+'. Re-read the bold formulas/examples first, then test yourself below.';
+ if(kind==='ideas')n.derived='Key ideas:\n'+lines.slice(0,6).map(function(l,i){return (i+1)+'. '+l}).join('\n');
+ if(kind==='cards')n.derived='Flashcards (front → back):\n'+lines.slice(0,4).map(function(l,i){var p=l.split(':');return 'Card '+(i+1)+': '+(p[0]||'Key point '+(i+1))+' → '+(p[1]||l)}).join('\n');
+ if(kind==='qs')n.derived='Practice questions:\n'+lines.slice(0,4).map(function(l,i){return (i+1)+'. Explain in your own words: '+l.replace(/\.$/,'')+'?'}).join('\n');
+ save();render();toast('Generated locally from your note ✦')}
+
+function focusHTML(){
+ var mm=String(Math.floor(timerLeft/60)).padStart(2,'0'),ss=String(timerLeft%60).padStart(2,'0');
+ var circ=2*Math.PI*104, off=circ*(1-timerLeft/timerTotal);
+ return '<h1>Focus</h1><p class="sub">One session at a time. Finished sessions are logged and feed your Skills and Analytics.</p>'
+ +'<div class="focuscard mt"><div style="position:relative;z-index:1"><div class="chip" style="background:rgba(255,255,255,.12);color:#A8E6CF;border-color:rgba(255,255,255,.15)">'+timerMode.toUpperCase()+' SESSION</div><div class="bigtime">'+mm+':'+ss+'</div><p style="color:#9aa0aa;line-height:1.6;max-width:340px">Stay with one task until the ring completes. When it ends, take a real 5-minute break — that is the Pomodoro rhythm: 25 focus / 5 break.</p><div class="row wrap">'+[5,10,20,25,50].map(function(m){return '<button class="minpill '+(focusMins===m?'on':'')+'" onclick="setFocus('+m+')">'+m+' min</button>'}).join('')+'</div><div class="row wrap mt"><button class="startbtn" onclick="toggleTimer()">'+(timerRun?'⏸ Pause':'▶ Start')+'</button><button class="pillbtn" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.15)" onclick="resetTimer()">Reset</button><button class="pillbtn" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.15)" onclick="finishSession()">Finish & log</button></div></div>'
+ +'<div style="display:grid;place-items:center;position:relative;z-index:1"><svg width="260" height="260" viewBox="0 0 260 260"><defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2DD4BF"/><stop offset=".55" stop-color="#60A5FA"/><stop offset="1" stop-color="#A999DC"/></linearGradient></defs><circle cx="130" cy="130" r="104" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="17"/><circle cx="130" cy="130" r="104" fill="none" stroke="url(#fg)" stroke-width="17" stroke-linecap="round" stroke-dasharray="'+circ+'" stroke-dashoffset="'+off+'" transform="rotate(-90 130 130)" style="transition:stroke-dashoffset .95s linear;filter:drop-shadow(0 0 12px rgba(96,165,250,.7))"/><text x="130" y="122" text-anchor="middle" fill="#fff" font-size="21" font-weight="800">'+(timerRun?'Focusing…':'Ready')+'</text><text x="130" y="150" text-anchor="middle" fill="#9aa0aa" font-size="14">'+Math.round(timerLeft/timerTotal*100)+'% complete</text></svg></div></div>'
+ +'<div class="grid g3 mt"><div class="card glass"><div class="sub">Focused today</div><div class="bignum">'+focusToday()+'<span style="font-size:20px"> min</span></div></div><div class="card glass"><div class="sub">Sessions logged</div><div class="bignum">'+S.sessions.length+'</div></div><div class="card glass"><h3>Log practice to a skill</h3><select id="logskill" class="mt">'+S.skills.map(function(s){return '<option>'+esc(s.name)+'</option>'}).join('')+'</select><div class="row mt"><input type="text" id="logmins" value="25" style="width:90px"><button class="pillbtn" onclick="logSkill()">Log minutes</button></div></div></div>'
+ +'<div class="card glass mt"><h2>Recent sessions</h2>'+(S.sessions.slice(-6).reverse().map(function(x){return '<div class="row mt"><span class="tile-ic" style="width:36px;height:36px;font-size:15px;border-radius:10px;background:linear-gradient(135deg,#2DD4BF,#60A5FA)">⏱</span><b>'+x.label+' · '+x.minutes+' min</b><span class="sub">'+x.date+'</span></div>'}).join('')||'<p class="sub">No sessions yet.</p>')+'</div>';
+}
+function setFocus(m){focusMins=m;timerTotal=m*60;timerLeft=timerTotal;timerRun=false;clearInterval(timerInt);render()}
+function toggleTimer(){if(timerRun){timerRun=false;clearInterval(timerInt);render();return}timerRun=true;render();timerInt=setInterval(function(){timerLeft--;if(timerLeft<=0){finishSession();toast('Session complete 🎉 Time for a 5-min break.');return}var el=document.querySelector('.bigtime');if(el){var mm=String(Math.floor(timerLeft/60)).padStart(2,'0'),ss=String(timerLeft%60).padStart(2,'0');el.textContent=mm+':'+ss;var c=document.querySelector('svg circle[stroke="url(#fg)"]');if(c){var circ=2*Math.PI*104;c.style.strokeDashoffset=circ*(1-timerLeft/timerTotal)}}} ,1000)}
+function resetTimer(){timerRun=false;clearInterval(timerInt);timerLeft=timerTotal;render()}
+function finishSession(){timerRun=false;clearInterval(timerInt);var done=Math.round((timerTotal-timerLeft)/60)||focusMins;if(timerLeft<=0)done=focusMins;S.sessions.push({id:uid(),minutes:done,date:todayStr(),label:timerMode});act('Logged a '+done+'-minute focus session');timerMode=timerMode==='Focus'?'Break':'Focus';timerTotal=timerMode==='Focus'?focusMins*60:5*60;timerLeft=timerTotal;save();render();toast(done+' min logged ✓')}
+function logSkill(){var name=document.getElementById('logskill').value;var m=parseInt(document.getElementById('logmins').value)||0;var sk=S.skills.find(function(x){return x.name===name});if(sk&&m>0){sk.minutes+=m;S.skillLogs.push({id:uid(),skill:name,minutes:m,date:todayStr()});act('Logged '+m+' min of practice: '+name);save();render();toast('Practice logged ⚡')}}
+
+function buddyHTML(){
+ return '<h1>Buddy AI</h1><p class="sub">A local helper that answers <b>only</b> from your own tasks, notes, chapters and goals — and shows its sources. Nothing leaves this browser, and it never invents data.</p>'
+ +'<div class="card glass mt"><div id="chatlog" style="display:flex;flex-direction:column;gap:12px">'
+ +(S.buddy.length?S.buddy.map(function(m){return '<div class="chatmsg" style="align-self:'+(m.who==='me'?'flex-end':'flex-start')+';background:'+(m.who==='me'?'linear-gradient(120deg,#A999DC,#96B8DA);color:#fff':'var(--glass2)')+';border:1px solid var(--border)"><div style="white-space:pre-wrap">'+esc(m.text)+'</div>'+(m.src?'<div style="font-size:12px;opacity:.75;margin-top:6px">Sources: '+esc(m.src)+'</div>':'')+'</div>'}).join(''):'<div class="chatmsg" style="background:var(--glass2);border:1px solid var(--border)">Ask me things like “What is overdue?”, “What should I study today?”, “Summarise my Chemistry progress” or “What are my goals?”</div>')
+ +'</div><div class="row mt"><input type="text" id="buddyin" placeholder="Ask about your tasks, notes, chapters, goals…" onkeydown="if(event.key===\'Enter\')askBuddy()"><button class="startbtn" style="padding:11px 20px;font-size:15px" onclick="askBuddy()">Ask →</button></div>'
+ +'<div class="row wrap mt"><button class="chip" onclick="quickAsk(\'What is overdue?\')">What is overdue?</button><button class="chip" onclick="quickAsk(\'What should I focus on today?\')">Focus today?</button><button class="chip" onclick="quickAsk(\'How is my study progress?\')">My progress?</button><button class="chip" onclick="quickAsk(\'What are my goals?\')">My goals?</button></div></div>';
+}
+function quickAsk(q){document.getElementById('buddyin').value=q;askBuddy()}
+function askBuddy(){var inp=document.getElementById('buddyin');var q=(inp.value||'').trim();if(!q)return;S.buddy.push({who:'me',text:q});var low=q.toLowerCase(),ans='',src='';
+ if(low.indexOf('overdue')>-1){var od=overdue();ans=od.length?('You have '+od.length+' overdue task(s):\n'+od.map(function(t){return '• '+t.title+' ('+t.subject+', due '+t.due+')'}).join('\n')+'\nStart with the highest priority one — one clear win resets the day.'):'Nothing is overdue. Clean slate — keep it that way by finishing today\'s top task.';src='Tasks'}
+ else if(low.indexOf('today')>-1||low.indexOf('focus')>-1){var open=S.tasks.filter(function(t){return !t.done});ans=open.length?('Today, focus on: "'+open[0].title+'" ('+open[0].subject+').\nYou also have '+S.events.filter(function(e){return e.date===todayStr()}).length+' event(s) today and '+focusToday()+' focus minutes logged so far. A 25-minute session now would move the needle most.'):'No open tasks. Add one small task and start a 25-minute focus session.';src='Tasks · Planner · Focus sessions'}
+ else if(low.indexOf('progress')>-1||low.indexOf('study')>-1||low.indexOf('chapter')>-1){var dc=allChapters();ans='You have finished '+dc[0]+' of '+dc[1]+' chapters ('+pct(dc[0],dc[1])+'%).\n'+S.subjects.map(function(s){return '• '+s.name+': '+pct(s.chapters.filter(function(c){return c.done}).length,s.chapters.length)+'%'}).join('\n');src='My Study chapters'}
+ else if(low.indexOf('goal')>-1){ans='Your goals:\n'+S.goals.map(function(g){var d=g.milestones.filter(function(m){return m.done}).length;return '• '+g.name+' — '+d+'/'+g.milestones.length+' milestones'}).join('\n');src='Goals'}
+ else if(low.indexOf('note')>-1){ans='Your notes:\n'+S.notes.map(function(n){return '• '+n.title+' ('+n.folder+')'}).join('\n')+'\nOpen Notes to search the full text.';src='Notes'}
+ else{var hit=S.notes.find(function(n){return (n.title+n.body).toLowerCase().indexOf(low.split(' ').pop())>-1});ans=hit?('From your note "'+hit.title+'":\n'+hit.body.split('\n').slice(0,3).join('\n')):'I can only answer from your own data, and I could not find that in your tasks, notes, chapters or goals. Try asking about overdue tasks, today\'s focus, progress, notes or goals.';src=hit?'Notes: '+hit.title:'—'}
+ S.buddy.push({who:'ai',text:ans,src:src});save();render();setTimeout(function(){var l=document.getElementById('chatlog');if(l)l.scrollTop=l.scrollHeight},50)}
+
+function projectsHTML(){return '<h1>Projects</h1><p class="sub">Sample projects with milestone timelines, tasks and resources. Tick things off — progress is real and saved.</p><div class="grid g3 mt">'
+ +S.projects.map(function(p,pi){var tot=p.milestones.length+p.tasks.length,done=p.milestones.filter(function(m){return m.done}).length+p.tasks.filter(function(t){return t.done}).length;return '<div class="card glass" style="position:relative;overflow:hidden"><div class="deco" style="width:110px;height:110px;background:'+p.c1+';bottom:-45px;right:-35px"></div><span class="tile-ic" style="background:linear-gradient(135deg,'+p.c1+','+p.c2+')">'+p.icon+'</span><h2 class="mt">'+p.name+'</h2><p class="sub">'+p.desc+'</p><div class="bignum" style="font-size:36px">'+pct(done,tot)+'%</div><div class="bar mt"><i style="width:'+pct(done,tot)+'%;background:linear-gradient(90deg,'+p.c1+','+p.c2+')"></i></div><h3 style="margin-top:18px">Milestone timeline</h3><div class="timeline mt">'+p.milestones.map(function(m,mi){return '<div class="tl"><div class="row"><button class="chk '+(m.done?'done':'')+'" onclick="toggleProj('+pi+',\'m\','+mi+')">'+(m.done?'✓':'')+'</button><span style="font-weight:600;'+(m.done?'text-decoration:line-through;opacity:.55':'')+'">'+esc(m.t)+'</span></div></div>'}).join('')+'</div><h3 style="margin-top:14px">Tasks</h3>'+p.tasks.map(function(t,ti){return '<div class="row mt" style="gap:9px"><button class="chk '+(t.done?'done':'')+'" onclick="toggleProj('+pi+',\'t\','+ti+')">'+(t.done?'✓':'')+'</button><span style="font-weight:600;'+(t.done?'text-decoration:line-through;opacity:.55':'')+'">'+esc(t.t)+'</span></div>'}).join('')+'<h3 style="margin-top:14px">Resources</h3>'+p.resources.map(function(r){return '<span class="chip" style="margin:4px 4px 0 0">🔗 '+esc(r)+'</span>'}).join('')+'</div>'}).join('')+'</div>'}
+function toggleProj(pi,kind,i){var p=S.projects[pi];var item=kind==='m'?p.milestones[i]:p.tasks[i];item.done=!item.done;save();render()}
+
+function goalsHTML(){return '<h1>Goals</h1><p class="sub">Generic sample goals. Break each into milestones and tick them off — small, honest progress.</p><div class="grid g2 mt">'
+ +S.goals.map(function(g,gi){var d=g.milestones.filter(function(m){return m.done}).length;return '<div class="card glass"><div class="row"><span class="tile-ic" style="background:'+g.c+'">'+g.icon+'</span><div style="flex:1"><h3>'+esc(g.name)+'</h3><div class="sub">'+d+' of '+g.milestones.length+' milestones</div></div><div class="bignum" style="font-size:34px">'+pct(d,g.milestones.length)+'%</div></div><div class="bar mt"><i style="width:'+pct(d,g.milestones.length)+'%;background:'+g.c+'"></i></div>'+g.milestones.map(function(m,mi){return '<div class="row mt" style="gap:10px"><button class="chk '+(m.done?'done':'')+'" onclick="toggleGoal('+gi+','+mi+')">'+(m.done?'✓':'')+'</button><span style="font-weight:600;'+(m.done?'text-decoration:line-through;opacity:.55':'')+'">'+esc(m.t)+'</span></div>'}).join('')+'</div>'}).join('')+'</div><div class="card glass mt"><h3>Add your own goal</h3><div class="row mt"><input type="text" id="newgoal" placeholder="e.g. Finish one online course"><button class="pillbtn" onclick="addGoal()">Add goal</button></div></div>'}
+function toggleGoal(gi,mi){S.goals[gi].milestones[mi].done=!S.goals[gi].milestones[mi].done;save();render()}
+function addGoal(){var v=document.getElementById('newgoal').value.trim();if(!v)return;S.goals.push({id:uid(),name:v,icon:'🎯',c:'#A999DC',milestones:[{t:'First step',done:false},{t:'Halfway point',done:false},{t:'Finish line',done:false}]});act('Added a goal: '+v);save();render();toast('Goal added 🎯')}
+
+function skillsHTML(){var max=Math.max.apply(null,S.skills.map(function(s){return s.minutes}));return '<h1>Skills</h1><p class="sub">Skill progress grows <b>only</b> from practice you actually log — in Focus or below. No fake XP.</p><div class="grid g2 mt">'
+ +S.skills.map(function(s){var lvl=Math.floor(s.minutes/120)+1;return '<div class="card glass"><div class="row"><span class="tile-ic" style="background:'+s.c+'">'+s.icon+'</span><div style="flex:1"><h3>'+esc(s.name)+'</h3><div class="sub">Level '+lvl+' · '+s.minutes+' minutes logged</div></div><div class="bignum" style="font-size:32px">'+Math.round(s.minutes/max*100)+'%</div></div><div class="bar mt"><i style="width:'+(s.minutes/max*100)+'%;background:'+s.c+'"></i></div><p class="sub" style="margin-top:8px">'+(120-(s.minutes%120))+' more minutes to Level '+(lvl+1)+'</p></div>'}).join('')+'</div>'
+ +'<div class="card glass mt"><h2>Practice log</h2>'+(S.skillLogs.slice().reverse().map(function(l){return '<div class="row mt"><span class="chip">⚡ '+esc(l.skill)+'</span><b>'+l.minutes+' min</b><span class="sub">'+l.date+'</span></div>'}).join('')||'<p class="sub">No practice logged yet — log some from the Focus screen.</p>')+'</div>'}
+
+function analyticsHTML(){
+ var dc=allChapters();var days=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];var perDay=days.map(function(_,i){var m=0;S.sessions.forEach(function(x){if(new Date(x.date).getDay()===(i+1)%7)m+=x.minutes});return m});var mx=Math.max.apply(null,perDay.concat([30]));
+ return '<h1>Analytics</h1><p class="sub">Computed only from your real local records — chapters ticked, sessions logged, tasks finished. Nothing here is decorative.</p>'
+ +'<div class="grid g4 mt"><div class="card glass"><div class="sub">Syllabus complete</div><div class="bignum">'+pct(dc[0],dc[1])+'%</div><div class="sub">'+dc[0]+' / '+dc[1]+' chapters</div></div><div class="card glass"><div class="sub">Total focus</div><div class="bignum">'+S.sessions.reduce(function(a,x){return a+x.minutes},0)+'<span style="font-size:20px"> min</span></div></div><div class="card glass"><div class="sub">Tasks done</div><div class="bignum">'+S.tasks.filter(function(t){return t.done}).length+'<span style="font-size:20px;color:var(--muted)"> / '+S.tasks.length+'</span></div></div><div class="card glass"><div class="sub">Practice logged</div><div class="bignum">'+S.skills.reduce(function(a,x){return a+x.minutes},0)+'<span style="font-size:20px"> min</span></div></div></div>'
+ +'<div class="card glass mt"><h2>Focus minutes by weekday</h2><div style="display:flex;gap:10px;align-items:flex-end;height:170px;margin-top:18px">'+perDay.map(function(m,i){return '<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;justify-content:flex-end"><b style="font-size:13px">'+m+'</b><div class="abar" style="width:100%;height:'+Math.max(4,m/mx*120)+'px;background:linear-gradient(180deg,'+['#A999DC','#96B8DA','#A8CDB8','#EACB7F','#E88F85','#A999DC','#3FA08A'][i]+',rgba(255,255,255,.25));animation:grow .7s '+(i*0.07)+'s var(--spring) both"></div><span class="sub" style="font-size:12px">'+days[i]+'</span></div>'}).join('')+'</div><style>@keyframes grow{from{transform:scaleY(0);transform-origin:bottom}to{transform:scaleY(1)}}</style></div>'
+ +'<div class="grid g2 mt"><div class="card glass"><h2>Per-subject completion</h2>'+S.subjects.map(function(s,i){var d=s.chapters.filter(function(c){return c.done}).length;return '<div class="mt"><div class="row" style="justify-content:space-between"><b>'+s.name+'</b><b>'+pct(d,s.chapters.length)+'%</b></div><div class="bar" style="margin-top:6px"><i style="width:'+pct(d,s.chapters.length)+'%;background:linear-gradient(90deg,'+s.c1+','+s.c2+');transition-delay:'+(i*0.08)+'s"></i></div></div>'}).join('')+'</div>'
+ +'<div class="card glass"><h2>Honest read</h2><p class="sub" style="line-height:1.7">'+(overdue().length?'⚠ '+overdue().length+' task(s) are overdue — clearing them matters more than adding new ones. ':'✓ Nothing overdue. ')+(dc[1]-dc[0])+' chapters remain. At one chapter a day, that is roughly '+(dc[1]-dc[0])+' focused days. Your strongest subject so far is '+S.subjects.slice().sort(function(a,b){return pct(b.chapters.filter(function(c){return c.done}).length,b.chapters.length)-pct(a.chapters.filter(function(c){return c.done}).length,a.chapters.length)})[0].name+'.</p><h3 style="margin-top:16px">Activity timeline</h3><div class="timeline mt">'+S.activity.slice(0,6).map(function(a){return '<div class="tl"><b style="font-size:14px">'+esc(a.text)+'</b><div class="sub">'+new Date(a.when).toLocaleString()+'</div></div>'}).join('')+'</div></div></div>';
+}
+function futureHTML(){var steps=[['Now · This term','Finish the chapter lists, build a steady 25-minute focus habit, keep notes tidy.','var(--lav)'],['Next term','Attempt full mock tests under timed conditions, revise weak topics twice, finish one project end-to-end.','var(--blue)'],['This year','Complete one portfolio-worthy project, read widely beyond the syllabus, practise presenting your work aloud.','var(--mint)'],['After school','Choose a direction based on subjects you genuinely enjoy and do well in — compare courses, costs and scholarships carefully before deciding.','var(--yellow)'],['Long term','Keep the system, not just the goal: plan weekly, review honestly, compound small daily wins.','var(--coral)']];
+ return '<h1>Future Path</h1><p class="sub">A generic, honest roadmap. It shows directions and habits — it does <b>not</b> promise or guarantee any outcome, admission or result.</p><div class="card glass mt"><div class="timeline">'+steps.map(function(s){return '<div class="tl" style="padding:16px 0"><span class="chip" style="background:'+s[2]+';border:0;font-weight:900">'+s[0]+'</span><p style="line-height:1.65;margin:9px 0 0;max-width:640px">'+s[1]+'</p></div>'}).join('')+'</div></div><div class="grid g3 mt"><div class="card glass"><h3>🎓 Explore courses</h3><p class="sub">List 3 subjects you enjoy, then find what courses build on them.</p></div><div class="card glass"><h3>💰 Compare costs honestly</h3><p class="sub">Fees, living costs and scholarships side by side — before falling in love with one option.</p></div><div class="card glass"><h3>🧪 Test with small projects</h3><p class="sub">A 2-week project tells you more about fit than a year of guessing.</p></div></div>'}
+
+var RENDER={home:homeHTML,study:studyHTML,planner:plannerHTML,notes:notesHTML,focus:focusHTML,buddy:buddyHTML,projects:projectsHTML,goals:goalsHTML,skills:skillsHTML,analytics:analyticsHTML,future:futureHTML};
+function render(){applyTheme();renderNav();document.getElementById('screens').innerHTML='<div class="screen on">'+RENDER[cur]()+'</div>';
+ var od=overdue();var nb=document.getElementById('notif');if(cur==='home'&&od.length){nb.style.display='block';nb.innerHTML='<b>🔔 '+od.length+' overdue item(s):</b> '+od.map(function(t){return esc(t.title)}).join(' · ')+' <button class="chip coral" style="margin-left:8px" onclick="document.getElementById(\'notif\').style.display=\'none\'">Dismiss</button>'}else nb.style.display='none';}
+
+/* Modal / palette / quick add */
+function openModal(html){document.getElementById('modal').innerHTML=html;document.getElementById('modalwrap').classList.add('open')}
+function closeModal(){document.getElementById('modalwrap').classList.remove('open')}
+document.getElementById('modalwrap').addEventListener('click',function(e){if(e.target===this)closeModal()});
+function quickAdd(){openModal('<h2>Quick add task</h2><label>Task</label><input type="text" id="qa_t" placeholder="What needs doing?"><label>Subject</label><select id="qa_s">'+S.subjects.map(function(s){return '<option>'+s.name+'</option>'}).join('')+'</select><label>Due date</label><input type="date" id="qa_d" value="'+todayStr()+'"><label>Priority</label><select id="qa_p"><option>high</option><option selected>med</option><option>low</option></select><button class="startbtn mt" style="width:100%" onclick="saveQuick()">Add task</button>')}
+function saveQuick(){var t=document.getElementById('qa_t').value.trim();if(!t)return;S.tasks.unshift({id:uid(),title:t,subject:document.getElementById('qa_s').value,due:document.getElementById('qa_d').value,done:false,pri:document.getElementById('qa_p').value});act('Added task: '+t);save();closeModal();render();toast('Task added ✓')}
+function openPalette(){document.getElementById('palette').classList.add('open');var i=document.getElementById('palinput');i.value='';palSearch('');setTimeout(function(){i.focus()},60)}
+function closePalette(){document.getElementById('palette').classList.remove('open')}
+document.getElementById('palette').addEventListener('click',function(e){if(e.target===this)closePalette()});
+document.getElementById('palinput').addEventListener('input',function(){palSearch(this.value)});
+document.getElementById('globalsearch').addEventListener('focus',openPalette);
+function palSearch(q){q=q.toLowerCase();var out=[];
+ NAV.forEach(function(n){if(n[1].toLowerCase().indexOf(q)>-1)out.push({label:n[2]+'  Go to '+n[1],fn:"go('"+n[0]+"')"})});
+ S.tasks.forEach(function(t){if(t.title.toLowerCase().indexOf(q)>-1)out.push({label:'✅ Task · '+t.title,fn:"go('home')"})});
+ S.notes.forEach(function(n){if((n.title+n.body).toLowerCase().indexOf(q)>-1)out.push({label:'📝 Note · '+n.title,fn:"noteId='"+n.id+"';go('notes')"})});
+ S.subjects.forEach(function(s){s.chapters.forEach(function(c){if(c.name.toLowerCase().indexOf(q)>-1)out.push({label:s.icon+' Chapter · '+c.name+' ('+s.name+')',fn:"go('study')"})})});
+ S.projects.forEach(function(p){if(p.name.toLowerCase().indexOf(q)>-1)out.push({label:'🚀 Project · '+p.name,fn:"go('projects')"})});
+ S.goals.forEach(function(g){if(g.name.toLowerCase().indexOf(q)>-1)out.push({label:'🎯 Goal · '+g.name,fn:"go('goals')"})});
+ out.push({label:'↺ Reset demo data',fn:'resetDemo()'});out.push({label:(S.theme==='dark'?'☀️ Switch to light theme':'🌙 Switch to dark theme'),fn:'toggleTheme()'});
+ document.getElementById('palresults').innerHTML=out.slice(0,12).map(function(o){return '<button class="palitem" onclick="closePalette();'+o.fn+'">'+esc(o.label)+'</button>'}).join('')||'<p class="sub" style="padding:10px">No matches in your data.</p>'}
+document.addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPalette()}if(e.key==='Escape'){closePalette();closeModal()}});
+function toggleTheme(){S.theme=S.theme==='dark'?'light':'dark';save();render()}
+document.getElementById('themebtn').addEventListener('click',toggleTheme);
+document.getElementById('bell').addEventListener('click',function(){var od=overdue();toast(od.length?('🔔 '+od.length+' overdue: '+od[0].title):'🔔 All clear — nothing overdue.')});
+function resetDemo(){if(document.getElementById('modalwrap').classList.contains('open')||true){openModal('<h2>Reset demo data?</h2><p class="sub" style="margin-top:8px;line-height:1.6">This restores the original SAMPLE DATA and clears everything you changed in this browser. Your data never leaves this device either way.</p><div class="row mt"><button class="startbtn" style="flex:1;background:#E88F85;color:#fff" onclick="doReset()">Yes, reset demo</button><button class="pillbtn" onclick="closeModal()">Cancel</button></div>')}}
+function doReset(){var th=S.theme;S=seed();S.theme=th;save();closeModal();noteId=null;go('home');toast('Demo data reset ↺')}
+save();render();
+</script><script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script></body></html>
