@@ -1,5 +1,5 @@
-/* StudentOS Public — offline app-shell cache */
-var CACHE = 'studentos-public-v1';
+/* StudentOS Public — offline app-shell cache (v2: fixes stale v1 cache) */
+var CACHE = 'studentos-public-v2';
 var ASSETS = ['./', './index.html', './styles.css', './app.js', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
@@ -11,13 +11,11 @@ self.addEventListener('activate', function (e) {
 });
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET') return;
+  // Network-first for HTML/CSS/JS so updates show immediately; cache is only a fallback when offline.
   e.respondWith(
-    caches.match(e.request).then(function (hit) {
-      var net = fetch(e.request).then(function (res) {
-        if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, copy); }); }
-        return res;
-      }).catch(function () { return hit; });
-      return hit || net;
-    })
+    fetch(e.request).then(function (res) {
+      if (res && res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, copy); }); }
+      return res;
+    }).catch(function () { return caches.match(e.request); })
   );
 });
