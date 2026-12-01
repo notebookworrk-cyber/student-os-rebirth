@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StudentOS — Study, Plan, Focus</title>
+<meta name="description" content="StudentOS is a free, calm, offline-first study operating system for students: planner, notes, focus timer, goals, projects and more.">
+<meta name="theme-color" content="#F7F4EE">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" aria-label="Main navigation">
+    <div class="logo"><span class="logo-mark">S</span><span>StudentOS<small>study · plan · focus</small></span></div>
+    <div class="nav-label">Menu</div>
+    <nav id="sideNav"></nav>
+    <div class="nav-label">Quick</div>
+    <button class="nav-btn" data-action="new-task"><span class="ic">＋</span> New task</button>
+    <button class="nav-btn" data-action="new-note"><span class="ic">✎</span> New note</button>
+    <button class="nav-btn" data-action="new-event"><span class="ic">📅</span> New event</button>
+    <div class="sidebar-foot">
+      <span class="demo-badge">SAMPLE DATA</span>
+      <p>Demo content is only an example. Your data stays on your device. Reset anytime in Settings.</p>
+      <p>Works offline once installed.</p>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <h1 id="pageTitle">Home</h1>
+      <div class="search"><span aria-hidden="true">🔍</span><input id="globalSearch" type="text" placeholder="Search notes, tasks, subjects, projects…  (Ctrl+K)" aria-label="Search"></div>
+      <div class="top-actions">
+        <button class="icon-btn" id="themeBtn" title="Toggle light / dark theme" aria-label="Toggle theme">🌙</button>
+        <button class="icon-btn" id="bellBtn" title="Notifications" aria-label="Notifications">🔔</button>
+        <button class="btn primary sm" data-action="focus">▶ Focus</button>
+      </div>
+    </header>
+    <main class="content fade-in" id="content" tabindex="-1"></main>
+  </div>
+</div>
+
+<nav class="mobile-nav" id="mobileNav" aria-label="Mobile navigation"></nav>
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+<div id="modalRoot"></div>
+
+<noscript><p style="padding:20px">StudentOS needs JavaScript to run. Please enable JavaScript.</p></noscript>
+<script src="app.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () { /* offline is optional */ });
+  });
+}
+</script>
+</body>
+</html>
